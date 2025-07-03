@@ -1,14 +1,15 @@
-use tokio::net::TcpListener;
+use std::process::ExitCode;
 
-use axum::{
-    routing::get,
-    Router,
-};
+mod app;
 
 #[tokio::main]
-async fn main() {
-    let app = Router::new().route("/", get(|| async { "hi!!! :3" }));
-
-    let listener = TcpListener::bind("0.0.0.0:8025").await.unwrap(); //config for local listening addr
-    axum::serve(listener, app).await.unwrap();
+async fn main() -> ExitCode{
+    let result = app::start().await;
+    match result {
+        Ok(..) => ExitCode::SUCCESS,
+        Err(err) => {
+            log::error!("{err:?}");
+            ExitCode::FAILURE
+        }
+    }
 }
